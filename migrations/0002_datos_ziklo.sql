@@ -1,6 +1,6 @@
 -- Generado a partir de los CSV ficticios del curso. Todos los datos son inventados.
 
-INSERT INTO z_modelos (codigo,gama,nombre,anio,pvp,autonomia_km,bateria_wh,peso_kg,a_la_venta) VALUES
+INSERT OR IGNORE INTO z_modelos (codigo,gama,nombre,anio,pvp,autonomia_km,bateria_wh,peso_kg,a_la_venta) VALUES
 ('HIRI-1','Hiri','Hiri 1',2023,2190.0,90,500,22.5,1),
 ('HIRI-1S','Hiri','Hiri 1 S',2024,2490.0,110,625,22.9,1),
 ('HIRI-CITY','Hiri','Hiri City',2025,1990.0,80,418,21.0,1),
@@ -15,7 +15,7 @@ INSERT INTO z_modelos (codigo,gama,nombre,anio,pvp,autonomia_km,bateria_wh,peso_
 ('ZAMA-LONG','Zama','Zama Long',2025,4490.0,90,625,32.0,1),
 ('ZAMA-PRO','Zama','Zama Pro',2026,6290.0,100,1000,44.0,1),
 ('ZAMA-MINI','Zama','Zama Mini',2026,3290.0,70,500,27.5,1);
-INSERT INTO z_stock (codigo,tipo,nombre,disponible,reservado,almacen,plazo_dias,precio,compatibles,actualizado) VALUES
+INSERT OR IGNORE INTO z_stock (codigo,tipo,nombre,disponible,reservado,almacen,plazo_dias,precio,compatibles,actualizado) VALUES
 ('HIRI-1','modelo','Hiri 1',35,0,'Almacén central · Zamudio',5,2190.0,NULL,'2026-12-01T08:00:00Z'),
 ('HIRI-1S','modelo','Hiri 1 S',58,0,'Almacén central · Zamudio',5,2490.0,NULL,'2026-12-01T08:00:00Z'),
 ('HIRI-CITY','modelo','Hiri City',120,0,'Almacén central · Zamudio',5,1990.0,NULL,'2026-12-01T08:00:00Z'),
@@ -52,7 +52,7 @@ INSERT INTO z_stock (codigo,tipo,nombre,disponible,reservado,almacen,plazo_dias,
 ('CB-29','recambio','Cubierta 29"',36,0,'Almacén central · Zamudio',3,49.0,'MENDI-XC;MENDI-ALL','2026-12-01T08:00:00Z'),
 ('CB-20','recambio','Cubierta 20"',52,0,'Almacén central · Zamudio',3,32.0,'HIRI-FOLD;ZAMA-CARGO;ZAMA-FAMILY;ZAMA-LONG;ZAMA-PRO;ZAMA-MINI','2026-12-01T08:00:00Z'),
 ('LT-01','recambio','Kit de luces',44,0,'Almacén central · Zamudio',3,65.0,'HIRI-1;HIRI-1S;HIRI-CITY;HIRI-FOLD;HIRI-2;MENDI-XC;MENDI-TR;MENDI-EN;MENDI-ALL;ZAMA-CARGO;ZAMA-FAMILY;ZAMA-LONG;ZAMA-PRO;ZAMA-MINI','2026-12-01T08:00:00Z');
-INSERT INTO z_distribuidores (codigo,nombre,cif,direccion,cp,ciudad,pais,zona,comercial,email,bicis_12m) VALUES
+INSERT OR IGNORE INTO z_distribuidores (codigo,nombre,cif,direccion,cp,ciudad,pais,zona,comercial,email,bicis_12m) VALUES
 ('DIS-001','Ciclos Bilbao','B58813998','Avenida del Puerto 100','48007','Bilbao','España','Norte','Aitor Uriarte','contacto@ciclosbilbao.example',78),
 ('DIS-002','Taller Ciclo Getxo','B97309114','Avenida del Puerto 63','48914','Getxo','España','Norte','Aitor Uriarte','contacto@tallerciclogetxo.example',302),
 ('DIS-003','Ebike Center Barakaldo','B36455681','Calle Nueva 38','48912','Barakaldo','España','Norte','Aitor Uriarte','contacto@ebikecenterbarakaldo.example',242),
@@ -176,7 +176,7 @@ INSERT INTO z_distribuidores (codigo,nombre,cif,direccion,cp,ciudad,pais,zona,co
 ('DIS-121','eBike Porto Lda.','531111960','Rua Nova 4','4000-240','Porto','Portugal','Portugal','Inês Costa','tienda@ebikeporto.example',243),
 ('DIS-122','Ruedas Sevilla S.L.','B72527812','Avenida del Puerto 64','41001','Sevilla','España','Sur','Javier Moreno','tienda@ruedassevilla.example',19),
 ('DIS-123','Ciclos Almería Norte S.L.','B35161994','Calle Nueva 40','04006','Almería','España','Sur','Javier Moreno','tienda@ciclosalmerianorte.example',257);
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2023000001','ZAMA-CARGO','DIS-092','Vendida','2023-03-12','Empresa',NULL,NULL),
 ('ZK2023000002','MENDI-XC','DIS-007','Vendida','2023-02-03','Ciclista',NULL,NULL),
 ('ZK2026000001','ZAMA-FAMILY','DIS-077','En reparación','2026-08-30','Ciclista',95,'2026-11-30T06:00:00Z'),
@@ -377,7 +377,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2025000066','HIRI-1','DIS-083','Vendida','2026-04-16','Ciclista',79,'2026-11-30T06:00:00Z'),
 ('ZK2026000056','ZAMA-CARGO','DIS-045','Vendida','2026-10-23','Ciclista',89,'2026-11-30T06:00:00Z'),
 ('ZK2026000057','HIRI-1','DIS-111','Vendida','2026-11-16','Ciclista',98,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2024000050','HIRI-1','DIS-073','En reparación','2025-01-07','Ciclista',NULL,NULL),
 ('ZK2025000067','ZAMA-CARGO','DIS-045','Vendida','2025-09-22','Ciclista',76,'2026-11-30T06:00:00Z'),
 ('ZK2023000029','ZAMA-CARGO','DIS-038','En stock en tienda',NULL,NULL,NULL,NULL),
@@ -578,7 +578,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2024000105','HIRI-1S','DIS-032','En stock en tienda',NULL,NULL,NULL,NULL),
 ('ZK2023000062','ZAMA-CARGO','DIS-107','En reparación','2023-11-24','Empresa',NULL,NULL),
 ('ZK2026000120','HIRI-FOLD','DIS-021','De baja','2026-07-15','Empresa',91,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2023000063','MENDI-XC','DIS-028','Vendida','2023-03-21','Ciclista',NULL,NULL),
 ('ZK2024000106','HIRI-1S','DIS-090','Vendida','2024-08-07','Ciclista',NULL,NULL),
 ('ZK2026000121','MENDI-EN','DIS-097','En stock en tienda',NULL,NULL,93,'2026-11-30T06:00:00Z'),
@@ -779,7 +779,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2026000186','MENDI-XC','DIS-060','Vendida','2026-05-06','Ciclista',71,'2026-11-30T06:00:00Z'),
 ('ZK2026000187','MENDI-XC','DIS-066','Vendida','2026-04-03','Empresa',78,'2026-11-30T06:00:00Z'),
 ('ZK2025000173','ZAMA-LONG','DIS-041','En reparación','2025-06-09','Ciclista',100,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2026000188','HIRI-1S','DIS-104','Vendida','2026-03-23','Ciclista',78,'2026-11-30T06:00:00Z'),
 ('ZK2026000189','HIRI-X9','DIS-080','Vendida','2026-11-02','Empresa',92,'2026-11-30T06:00:00Z'),
 ('ZK2025000174','ZAMA-FAMILY','DIS-058','Vendida','2026-04-21','Ciclista',81,'2026-11-30T06:00:00Z'),
@@ -980,7 +980,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2026000243','HIRI-1S','DIS-098','Vendida','2026-06-04','Ciclista',97,'2026-11-30T06:00:00Z'),
 ('ZK2026000244','HIRI-1S','DIS-117','Vendida','2026-08-15','Empresa',92,'2026-11-30T06:00:00Z'),
 ('ZK2026000245','HIRI-1S','DIS-021','En stock en tienda',NULL,NULL,85,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2026000246','ZAMA-CARGO','DIS-014','Vendida','2026-02-17','Ciclista',86,'2026-11-30T06:00:00Z'),
 ('ZK2023000122','MENDI-XC','DIS-080','Vendida','2023-07-10','Ciclista',NULL,NULL),
 ('ZK2025000230','ZAMA-LONG','DIS-096','En stock en tienda',NULL,NULL,80,'2026-11-30T06:00:00Z'),
@@ -1181,7 +1181,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2025000300','HIRI-CITY','DIS-102','En reparación','2026-05-17','Ciclista',100,'2026-11-30T06:00:00Z'),
 ('ZK2026000297','ZAMA-PRO','DIS-008','En reparación','2026-01-24','Ciclista',83,'2026-11-30T06:00:00Z'),
 ('ZK2023000163','ZAMA-CARGO','DIS-083','En stock en tienda',NULL,NULL,NULL,NULL);
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2026000298','MENDI-TR','DIS-019','Vendida','2026-08-08','Ciclista',60,'2026-11-30T06:00:00Z'),
 ('ZK2024000242','HIRI-1S','DIS-039','En stock en tienda',NULL,NULL,NULL,NULL),
 ('ZK2024000243','HIRI-1S','DIS-105','Vendida','2024-11-09','Ciclista',NULL,NULL),
@@ -1382,7 +1382,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2026000355','HIRI-FOLD','DIS-052','Vendida','2026-11-17','Empresa',72,'2026-11-30T06:00:00Z'),
 ('ZK2026000356','ZAMA-CARGO','DIS-065','Vendida','2026-09-03','Ciclista',83,'2026-11-30T06:00:00Z'),
 ('ZK2026000357','HIRI-FOLD','DIS-019','Vendida','2026-11-20','Ciclista',85,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2024000292','MENDI-XC','DIS-106','Vendida','2024-05-16','Ciclista',NULL,NULL),
 ('ZK2025000357','MENDI-EN','DIS-033','Vendida','2025-07-13','Ciclista',84,'2026-11-30T06:00:00Z'),
 ('ZK2025000358','HIRI-1S','DIS-115','Vendida','2025-07-10','Empresa',71,'2026-11-30T06:00:00Z'),
@@ -1583,7 +1583,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2024000359','HIRI-1S','DIS-014','En stock en tienda',NULL,NULL,NULL,NULL),
 ('ZK2025000407','ZAMA-CARGO','DIS-115','Vendida','2025-08-12','Ciclista',83,'2026-11-30T06:00:00Z'),
 ('ZK2025000408','ZAMA-CARGO','DIS-047','En stock en tienda',NULL,NULL,98,'2026-11-30T06:00:00Z');
-INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
+INSERT OR IGNORE INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propietario,salud_bateria,ultima_lectura) VALUES
 ('ZK2025000409','ZAMA-FAMILY','DIS-098','Vendida','2025-11-16','Ciclista',87,'2026-11-30T06:00:00Z'),
 ('ZK2025000410','ZAMA-LONG','DIS-071','Vendida','2026-01-16','Ciclista',72,'2026-11-30T06:00:00Z'),
 ('ZK2023000220','ZAMA-CARGO','DIS-114','Vendida','2024-09-12','Ciclista',NULL,NULL),
@@ -1682,7 +1682,7 @@ INSERT INTO z_bicicletas (cuadro,modelo,distribuidor,estado,fecha_venta,propieta
 ('ZK2024000382','MENDI-TR','DIS-117','Vendida','2025-05-21','Ciclista',NULL,NULL),
 ('ZK2024000383','ZAMA-FAMILY','DIS-032','Vendida','2025-05-30','Ciclista',NULL,NULL),
 ('ZK2026000450','HIRI-1S','DIS-083','Vendida','2026-09-17','Ciclista',85,'2026-11-30T06:00:00Z');
-INSERT INTO z_pedidos (id,numero,fecha,cliente,distribuidor,salesforce_id,referencia,estado,fecha_entrega,importe,lineas,origen,actualizado) VALUES
+INSERT OR IGNORE INTO z_pedidos (id,numero,fecha,cliente,distribuidor,salesforce_id,referencia,estado,fecha_entrega,importe,lineas,origen,actualizado) VALUES
 (1,'ERP-2026-0001','2026-01-13T09:30:00Z','Taller Ciclo Granada','DIS-079',NULL,NULL,'Delivered','2026-01-20',10451.0,'[{"code": "HIRI-1", "units": 5, "name": "Hiri 1", "unitPrice": 2190.0}, {"code": "HIRI-CITY", "units": 2, "name": "Hiri City", "unitPrice": 1990.0}]','Histórico','2026-01-13T09:30:00Z'),
 (2,'ERP-2026-0002','2026-01-20T09:30:00Z','Taller Ciclo Getxo','DIS-002',NULL,NULL,'Delivered','2026-01-27',15022.0,'[{"code": "ZAMA-CARGO", "units": 1, "name": "Zama Cargo", "unitPrice": 4990.0}, {"code": "ZAMA-FAMILY", "units": 3, "name": "Zama Family", "unitPrice": 5490.0}]','Histórico','2026-01-20T09:30:00Z'),
 (3,'ERP-2026-0003','2026-01-28T09:30:00Z','Taller Ciclo León','DIS-020',NULL,NULL,'Delivered','2026-02-04',3843.0,'[{"code": "ZAMA-FAMILY", "units": 1, "name": "Zama Family", "unitPrice": 5490.0}]','Histórico','2026-01-28T09:30:00Z'),

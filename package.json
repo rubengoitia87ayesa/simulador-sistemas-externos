@@ -5,17 +5,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "dev": "wrangler d1 migrations apply DB --local && wrangler dev"
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "migraciones": "node scripts/generar-migraciones.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.136.1"
   },
   "cloudflare": {
     "label": "Simulador de sistemas externos",
-    "products": ["Workers", "D1"],
-    "categories": ["storage"],
+    "products": [
+      "Workers",
+      "D1"
+    ],
+    "categories": [
+      "storage"
+    ],
     "bindings": {
       "DB": {
         "description": "Base de datos D1 con los datos ficticios de Ziklo y Txartela, el registro de llamadas y la bandeja de envíos a Salesforce."

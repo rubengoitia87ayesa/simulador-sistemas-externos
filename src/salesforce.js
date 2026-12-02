@@ -13,7 +13,7 @@ export function salesforceConfigurado(cfg) {
 
 const base = (u) => String(u || '').trim().replace(/\/+$/, '');
 
-export async function obtenerToken(env, cfg, forzar = false) {
+export async function obtenerToken(env, cfg, forzar = false, buffer = null) {
   const s = cfg.salesforce;
   if (s.modo === 'token') {
     if (!s.token) throw new ErrorSalesforce('Falta el token de acceso manual.');
@@ -44,7 +44,7 @@ export async function obtenerToken(env, cfg, forzar = false) {
   }
   await registrar(env, { sentido: 'salida', proyecto: 'general', metodo: 'POST', url, estado: res ? res.status : null, ok: !error,
     duracion: Date.now() - ini, cabeceras: { 'content-type': 'application/x-www-form-urlencoded' }, cuerpoPeticion: cuerpo,
-    cuerpoRespuesta: texto, error, flujo: 'token' });
+    cuerpoRespuesta: texto, error, flujo: 'token' }, buffer);
   if (error) {
     await guardarConfig(env, { sf_token: null });
     throw new ErrorSalesforce(error);
@@ -65,8 +65,8 @@ export function errorDeSalesforce(datos, estado) {
 }
 
 // Llamada genérica a Salesforce. Reintenta una vez con un token nuevo si la sesión ha caducado.
-export async function llamar(env, cfg, { metodo, ruta, cuerpo, proyecto, flujo, mensajes }) {
-  let tok = await obtenerToken(env, cfg);
+export async function llamar(env, cfg, { metodo, ruta, cuerpo, proyecto, flujo, mensajes, buffer = null }) {
+  let tok = await obtenerToken(env, cfg, false, buffer);
   for (let intento = 0; intento < 2; intento++) {
     const url = tok.instanceUrl + ruta;
     const cuerpoTexto = cuerpo === undefined ? undefined : JSON.stringify(cuerpo);
@@ -87,9 +87,9 @@ export async function llamar(env, cfg, { metodo, ruta, cuerpo, proyecto, flujo, 
     if (!error && res && !res.ok) error = errorDeSalesforce(datos, res.status);
     await registrar(env, { sentido: 'salida', proyecto, metodo, url, estado: res ? res.status : null, ok: !error, duracion: Date.now() - ini,
       cabeceras: cabecerasLimpias(cab), cuerpoPeticion: cuerpoTexto, cuerpoRespuesta: texto,
-      error: caducado ? 'Sesión caducada: se pide un token nuevo y se reintenta' : error, flujo, mensajes });
+      error: caducado ? 'Sesión caducada: se pide un token nuevo y se reintenta' : error, flujo, mensajes }, buffer);
     if (caducado) {
-      tok = await obtenerToken(env, cfg, true);
+      tok = await obtenerToken(env, cfg, true, buffer);
       continue;
     }
     return { estado: res ? res.status : 0, ok: !error, datos, error };

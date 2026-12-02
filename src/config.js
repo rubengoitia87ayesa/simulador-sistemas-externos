@@ -2,6 +2,7 @@
 import { tokenAleatorio, ahora } from './util.js';
 import { FLUJOS_POR_DEFECTO } from './flujos.js';
 import { RUTAS_POR_DEFECTO } from './rutas.js';
+import { migrar, ULTIMA_MIGRACION } from './esquema.js';
 
 export const VERSION = '1.0.0';
 
@@ -26,7 +27,15 @@ export function invalidarConfig() {
 
 export async function leerConfig(env) {
   if (cache && Date.now() - cacheEn < 2000) return cache;
-  const { results } = await env.DB.prepare('SELECT clave, valor FROM config').all();
+  let results;
+  try {
+    ({ results } = await env.DB.prepare('SELECT clave, valor FROM config').all());
+  } catch (e) {
+    // Base de datos recién creada: se preparan las tablas y los datos de partida.
+    if (!/no such table/i.test(String(e.message))) throw e;
+    await migrar(env);
+    ({ results } = await env.DB.prepare('SELECT clave, valor FROM config').all());
+  }
   const cfg = structuredClone(POR_DEFECTO);
   let iniciado = false;
   for (const r of results) {
@@ -39,6 +48,12 @@ export async function leerConfig(env) {
     if (r.clave === 'iniciado') iniciado = true;
     if (v && typeof v === 'object' && !Array.isArray(v) && cfg[r.clave] && typeof cfg[r.clave] === 'object') cfg[r.clave] = { ...cfg[r.clave], ...v };
     else cfg[r.clave] = v;
+  }
+  if (cfg.esquema !== ULTIMA_MIGRACION) {
+    // Versión nueva del simulador con migraciones pendientes (o primera ejecución).
+    await migrar(env);
+    await guardarConfig(env, { esquema: ULTIMA_MIGRACION });
+    return leerConfig(env);
   }
   if (!iniciado) {
     await iniciar(env, cfg);

@@ -1,6 +1,7 @@
 // Flujos de salida hacia Salesforce: definición por defecto, bandeja de mensajes y envío (uno a uno o en lotes de 200).
 import { ahora, uuid, renderizar } from './util.js';
 import { llamar, salesforceConfigurado } from './salesforce.js';
+import { sentenciasRegistro } from './registro.js';
 
 export const MECANISMOS = {
   evento: 'Platform Event',
@@ -136,6 +137,7 @@ export async function enviarMensajes(env, cfg, { ids, proyecto, limite = 2000 })
   const flujos = Object.fromEntries((await leerFlujos(env)).map((f) => [f.codigo, f]));
   const resultado = new Map();
   let presupuesto = 40; // el plan gratuito permite 50 subpeticiones por invocación
+  const buffer = []; // el registro de las llamadas se escribe al final, en el mismo batch
   const grupos = new Map();
   for (const m of reservados) {
     if (!grupos.has(m.flujo)) grupos.set(m.flujo, []);
@@ -180,9 +182,9 @@ export async function enviarMensajes(env, cfg, { ids, proyecto, limite = 2000 })
       }
       if (!peticiones.length) continue;
       try {
-        if (peticiones.length === 1 && peticiones[0].items) await enviarMensajeLote(env, cfg, flujo, peticiones[0], resultado);
-        else if (porLotes && peticiones.length > 1) await enviarLote(env, cfg, flujo, peticiones, resultado);
-        else for (const p of peticiones) await enviarUno(env, cfg, flujo, p, resultado);
+        if (peticiones.length === 1 && peticiones[0].items) await enviarMensajeLote(env, cfg, flujo, peticiones[0], resultado, buffer);
+        else if (porLotes && peticiones.length > 1) await enviarLote(env, cfg, flujo, peticiones, resultado, buffer);
+        else for (const p of peticiones) await enviarUno(env, cfg, flujo, p, resultado, buffer);
       } catch (e) {
         peticiones.forEach((p) => resultado.set(p.m.id, { estado: 'error', error: e.message }));
       }
@@ -193,19 +195,22 @@ export async function enviarMensajes(env, cfg, { ids, proyecto, limite = 2000 })
     const r = resultado.get(m.id) || { estado: 'error', error: 'Sin resultado' };
     return { id: m.id, estado: r.estado, error: r.estado === 'enviado' ? null : r.error || null, sfId: r.sfId || null, suma: r.sinIntento ? 0 : 1, enviado: r.estado === 'enviado' ? ahora() : null };
   });
-  if (filas.length) {
-    await env.DB.prepare(`UPDATE mensajes SET estado = j.estado, ultimo_error = j.error, sf_id = COALESCE(j.sf, mensajes.sf_id),
+  if (filas.length || buffer.length) {
+    await env.DB.batch([
+      ...sentenciasRegistro(env, buffer),
+      env.DB.prepare(`UPDATE mensajes SET estado = j.estado, ultimo_error = j.error, sf_id = COALESCE(j.sf, mensajes.sf_id),
         intentos = mensajes.intentos + j.suma, actualizado = ?1, enviado = COALESCE(j.enviado, mensajes.enviado)
         FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.estado') AS estado, json_extract(value, '$.error') AS error,
                      json_extract(value, '$.sfId') AS sf, json_extract(value, '$.suma') AS suma, json_extract(value, '$.enviado') AS enviado
               FROM json_each(?2)) AS j
-        WHERE mensajes.id = j.id`).bind(ahora(), JSON.stringify(filas)).run();
+        WHERE mensajes.id = j.id`).bind(ahora(), JSON.stringify(filas)),
+    ]);
   }
   const cuenta = (e) => filas.filter((f) => f.estado === e).length;
   return { enviados: cuenta('enviado'), errores: cuenta('error'), pendientes: cuenta('pendiente') };
 }
 
-async function enviarUno(env, cfg, flujo, p, resultado) {
+async function enviarUno(env, cfg, flujo, p, resultado, buffer) {
   const ver = v(cfg);
   const o = encodeURIComponent(flujo.objeto || '');
   let metodo = 'POST';
@@ -223,12 +228,12 @@ async function enviarUno(env, cfg, flujo, p, resultado) {
     metodo = flujo.metodo || 'POST';
     ruta = p.clave.startsWith('/') ? p.clave : '/' + p.clave;
   } else throw new Error('Mecanismo desconocido: ' + flujo.mecanismo);
-  const r = await llamar(env, cfg, { metodo, ruta, cuerpo: p.cuerpo, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id] });
+  const r = await llamar(env, cfg, { metodo, ruta, cuerpo: p.cuerpo, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id], buffer });
   const id = r.datos && typeof r.datos === 'object' && !Array.isArray(r.datos) ? r.datos.id || null : null;
   resultado.set(p.m.id, r.ok ? { estado: 'enviado', sfId: id } : { estado: 'error', error: r.error });
 }
 
-async function enviarLote(env, cfg, flujo, peticiones, resultado) {
+async function enviarLote(env, cfg, flujo, peticiones, resultado, buffer) {
   const ver = v(cfg);
   const tipo = flujo.objeto;
   let metodo = 'POST';
@@ -254,7 +259,7 @@ async function enviarLote(env, cfg, flujo, peticiones, resultado) {
     }
   });
   if (!validos.length) return;
-  const r = await llamar(env, cfg, { metodo, ruta, cuerpo: { allOrNone: false, records: recs }, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: validos.map((p) => p.m.id) });
+  const r = await llamar(env, cfg, { metodo, ruta, cuerpo: { allOrNone: false, records: recs }, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: validos.map((p) => p.m.id), buffer });
   if (!r.ok || !Array.isArray(r.datos)) {
     validos.forEach((p) => resultado.set(p.m.id, { estado: 'error', error: r.error || 'Respuesta inesperada de Salesforce' }));
     return;
@@ -267,12 +272,12 @@ async function enviarLote(env, cfg, flujo, peticiones, resultado) {
 }
 
 // Un mensaje de lote (por ejemplo, 200 accesos): una llamada a composite/sobjects o, si es Apex REST, una lista en el cuerpo.
-async function enviarMensajeLote(env, cfg, flujo, p, resultado) {
+async function enviarMensajeLote(env, cfg, flujo, p, resultado, buffer) {
   const ver = v(cfg);
   let r;
   if (flujo.mecanismo === 'apex') {
     const ruta = p.clave.startsWith('/') ? p.clave : '/' + p.clave;
-    r = await llamar(env, cfg, { metodo: flujo.metodo || 'POST', ruta, cuerpo: p.items.map((x) => x.cuerpo), proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id] });
+    r = await llamar(env, cfg, { metodo: flujo.metodo || 'POST', ruta, cuerpo: p.items.map((x) => x.cuerpo), proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id], buffer });
     resultado.set(p.m.id, r.ok ? { estado: 'enviado', sfId: `${p.items.length} elementos` } : { estado: 'error', error: r.error });
     return;
   }
@@ -285,7 +290,7 @@ async function enviarMensajeLote(env, cfg, flujo, p, resultado) {
   const metodo = flujo.mecanismo === 'upsert' || flujo.mecanismo === 'actualizar' ? 'PATCH' : 'POST';
   const ruta = flujo.mecanismo === 'upsert' ? `/services/data/${ver}/composite/sobjects/${encodeURIComponent(flujo.objeto)}/${encodeURIComponent(flujo.campo_ext)}`
     : `/services/data/${ver}/composite/sobjects`;
-  r = await llamar(env, cfg, { metodo, ruta, cuerpo: { allOrNone: false, records }, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id] });
+  r = await llamar(env, cfg, { metodo, ruta, cuerpo: { allOrNone: false, records }, proyecto: flujo.proyecto, flujo: flujo.codigo, mensajes: [p.m.id], buffer });
   if (!r.ok || !Array.isArray(r.datos)) {
     resultado.set(p.m.id, { estado: 'error', error: r.error || 'Respuesta inesperada de Salesforce' });
     return;

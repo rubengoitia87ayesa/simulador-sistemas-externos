@@ -11,15 +11,27 @@ function exigir(cuerpo, campos) {
   for (const c of campos) if (vacio(c.split('.').reduce((o, k) => (o == null ? undefined : o[k]), cuerpo || {}))) throw obligatorio(c);
 }
 
+function compradorJson(comp) {
+  if (!comp) return null;
+  return comp.comparte ? { idComprador: comp.id, email: comp.email, nombre: comp.nombre, apellidos: comp.apellidos, codigoPostal: comp.cp, idioma: comp.idioma }
+    : { idComprador: comp.id, comparteDatos: false };
+}
+function fechaCompra(f) {
+  return f && f.length === 10 ? localAIso(f + ' 12:00:00') : f;
+}
+// Convierte una fila de t_entradas en el JSON del contrato. Si la fila trae el comprador unido (columnas c_*), no hace más consultas.
 export async function entradaJson(env, e) {
-  const comp = e.comprador ? await env.DB.prepare('SELECT * FROM t_compradores WHERE id = ?').bind(e.comprador).first() : null;
+  let comp;
+  if ('c_id' in e) comp = e.c_id ? { id: e.c_id, email: e.c_email, nombre: e.c_nombre, apellidos: e.c_apellidos, cp: e.c_cp, idioma: e.c_idioma, comparte: e.c_comparte } : null;
+  else comp = e.comprador ? await env.DB.prepare('SELECT * FROM t_compradores WHERE id = ?').bind(e.comprador).first() : null;
   return {
-    codigoEntrada: e.codigo, codigoTipo: e.tipo, fase: e.fase, precio: e.precio, fechaCompra: e.fecha_compra && e.fecha_compra.length === 10 ? `${e.fecha_compra}T12:00:00${localAIso(e.fecha_compra + ' 12:00:00').slice(19)}` : e.fecha_compra,
+    codigoEntrada: e.codigo, codigoTipo: e.tipo, fase: e.fase, precio: e.precio, fechaCompra: fechaCompra(e.fecha_compra),
     estado: e.estado, nombreTitular: e.titular, idPulsera: e.pulsera || null, codigoCampana: e.campana || null, canal: e.canal || null,
-    comprador: comp ? (comp.comparte ? { idComprador: comp.id, email: comp.email, nombre: comp.nombre, apellidos: comp.apellidos, codigoPostal: comp.cp, idioma: comp.idioma }
-      : { idComprador: comp.id, comparteDatos: false }) : null,
+    comprador: compradorJson(comp),
   };
 }
+export const SELECT_ENTRADA = `SELECT e.*, c.id AS c_id, c.email AS c_email, c.nombre AS c_nombre, c.apellidos AS c_apellidos, c.cp AS c_cp,
+  c.idioma AS c_idioma, c.comparte AS c_comparte FROM t_entradas e LEFT JOIN t_compradores c ON c.id = e.comprador`;
 
 export async function pulseraJson(env, p) {
   const { results: rec } = await env.DB.prepare('SELECT * FROM t_recargas WHERE pulsera = ? ORDER BY fecha_hora DESC LIMIT 10').bind(p.id).all();
@@ -30,18 +42,21 @@ export async function pulseraJson(env, p) {
 }
 
 // Pasarela de pago simulada. Tarjetas de prueba: acabada en 0002 (denegada) o 9995 (sin fondos); el resto, autorizada.
-export async function cobrar(env, esc, { importe, concepto, referenciaOrigen, tarjeta }) {
-  const ref = 'PSR-' + digitos(10);
-  let estado = 'Autorizado';
-  let motivo = null;
+export function decidirPago(esc, tarjeta) {
   const t = String(tarjeta || '').replace(/\D/g, '');
+  let motivo = null;
   if (t.endsWith('0002')) motivo = 'Tarjeta rechazada por el banco';
   else if (t.endsWith('9995')) motivo = 'Fondos insuficientes';
   else if (esc.denegacionPagos && Math.random() * 100 < esc.denegacionPagos) motivo = 'Operación denegada por la pasarela';
-  if (motivo) estado = 'Denegado';
-  await env.DB.prepare('INSERT INTO t_pagos (referencia, fecha, importe, concepto, referencia_origen, estado, motivo, devuelto) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
-    .bind(ref, ahoraMadrid(), euros(importe), concepto || null, referenciaOrigen || null, estado, motivo).run();
-  return { referencia: ref, estado, motivo };
+  return { referencia: 'PSR-' + digitos(10), estado: motivo ? 'Denegado' : 'Autorizado', motivo };
+}
+export const insertarPago = (env, p, importe, concepto, referenciaOrigen) => env.DB.prepare('INSERT INTO t_pagos (referencia, fecha, importe, concepto, referencia_origen, estado, motivo, devuelto) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
+  .bind(p.referencia, ahoraMadrid(), euros(importe), concepto || null, referenciaOrigen || null, p.estado, p.motivo);
+
+export async function cobrar(env, esc, { importe, concepto, referenciaOrigen, tarjeta }) {
+  const p = decidirPago(esc, tarjeta);
+  await insertarPago(env, p, importe, concepto, referenciaOrigen).run();
+  return p;
 }
 
 export async function nuevaPulsera(env) {
@@ -192,8 +207,8 @@ export const rutasTxartela = [
       const pulsera = c.query.get('idPulsera');
       if (!email && !pulsera) throw obligatorio('email');
       const { results } = email
-        ? await c.env.DB.prepare('SELECT e.* FROM t_entradas e JOIN t_compradores c ON c.id = e.comprador WHERE lower(c.email) = lower(?) ORDER BY e.fecha_compra LIMIT 50').bind(email).all()
-        : await c.env.DB.prepare('SELECT * FROM t_entradas WHERE pulsera = ? LIMIT 50').bind(pulsera.toUpperCase()).all();
+        ? await c.env.DB.prepare(`${SELECT_ENTRADA} WHERE lower(c.email) = lower(?) ORDER BY e.fecha_compra LIMIT 50`).bind(email).all()
+        : await c.env.DB.prepare(`${SELECT_ENTRADA} WHERE e.pulsera = ? LIMIT 50`).bind(pulsera.toUpperCase()).all();
       const items = [];
       for (const e of results) items.push(await entradaJson(c.env, e));
       return { estado: 200, cuerpo: { total: items.length, entradas: items } };

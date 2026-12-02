@@ -1,6 +1,6 @@
 -- Generado a partir de los CSV ficticios del curso. Todos los datos son inventados.
 
-INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
+INSERT OR IGNORE INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
 ('MF27-B6AQJW','CMP-00390','MF27-VIP',1,320.0,'2026-10-10','Válida','Gorka Goikoetxea Gil','PUL-011787','PREVENTA-FANS','Web','2026-12-01T08:00:00Z'),
 ('MF27-NY528A','CMP-00269','MF27-VIP',1,320.0,'2026-10-10','Válida','Mikel Ortega Elorza','PUL-004818','PREVENTA-FANS','Web','2026-12-01T08:00:00Z'),
 ('MF27-YAG5WZ','CMP-00424','MF27-VIP',1,320.0,'2026-10-10','Válida','Amaia Gil Ortega','PUL-018083','PREVENTA-FANS','Web','2026-12-01T08:00:00Z'),
@@ -201,7 +201,7 @@ INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,ti
 ('MF27-T87HRA','CMP-00136','MF27-ABONO',1,135.0,'2026-10-23','Válida','Mikel Castro','PUL-007153',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-CV8R9E','CMP-00092','MF27-ABONO',1,135.0,'2026-10-23','Válida','Carmen Goikoetxea Duval','PUL-000513','CARTEL-OCT26','Web','2026-12-01T08:00:00Z'),
 ('MF27-RXAAHU','CMP-00138','MF27-ABONO',1,135.0,'2026-10-23','Válida','Javier Ortega Blanco','PUL-018784',NULL,'Web','2026-12-01T08:00:00Z');
-INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
+INSERT OR IGNORE INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
 ('MF27-7G7W5H','CMP-00138','MF27-ABONO',1,135.0,'2026-10-23','Válida','Uxue Romero','PUL-010607','CARTEL-OCT26','Web','2026-12-01T08:00:00Z'),
 ('MF27-PA634M','CMP-00363','MF27-ABONO',1,135.0,'2026-10-23','Válida','Hugo Ruiz Elorza','PUL-016112','CARTEL-OCT26','Web','2026-12-01T08:00:00Z'),
 ('MF27-28ZRQL','CMP-00255','MF27-ABONO',1,135.0,'2026-10-23','Válida','Chloé Torres Arrieta','PUL-017006','CARTEL-OCT26','Web','2026-12-01T08:00:00Z'),
@@ -402,7 +402,7 @@ INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,ti
 ('MF27-VW4P8N','CMP-00257','MF27-ABONO',1,135.0,'2026-11-29','Válida','Chloé Serrano Agirre','PUL-008270','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z'),
 ('MF27-JURZ8Q','CMP-00257','MF27-ABONO',1,135.0,'2026-11-29','Válida','Itziar Romero','PUL-012567','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z'),
 ('MF27-8UX2AL','CMP-00455','MF27-ABONO',1,135.0,'2026-11-29','Válida','Beñat López López','PUL-013806','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z');
-INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
+INSERT OR IGNORE INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
 ('MF27-EHDGSB','CMP-00455','MF27-ABONO',1,135.0,'2026-11-29','Válida','Javier Pérez','PUL-008135','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z'),
 ('MF27-LUX82Q','CMP-00460','MF27-ABONO',1,135.0,'2026-11-29','Válida','Nahia Navarro Ramos','PUL-019091','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z'),
 ('MF27-QEZFDK','CMP-00460','MF27-ABONO',1,135.0,'2026-11-29','Válida','Daniel Domínguez','PUL-013852','BLACKFRIDAY26','Web','2026-12-01T08:00:00Z'),
@@ -603,7 +603,7 @@ INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,ti
 ('MF27-JPTYQJ','CMP-00421','MF27-ABONO',2,155.0,'2027-01-12','Válida','Diego Romero Etxeberria','PUL-008493',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-PMRZ4C','CMP-00421','MF27-ABONO',2,155.0,'2027-01-12','Válida','Ainhoa Goikoetxea','PUL-000592',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-4QZYQ2','CMP-00058','MF27-DIA-VIE',2,69.0,'2027-01-12','Válida','Ander Ibarra Pérez','PUL-001540',NULL,'Web','2026-12-01T08:00:00Z');
-INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
+INSERT OR IGNORE INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,titular,pulsera,campana,canal,actualizado) VALUES
 ('MF27-QVFC3R','CMP-00058','MF27-DIA-VIE',2,69.0,'2027-01-12','Válida','Iker Ramos','PUL-014823',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-BNCKKW','CMP-00058','MF27-DIA-VIE',2,69.0,'2027-01-12','Válida','Pablo Pérez','PUL-008418',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-G844MQ','CMP-00407','MF27-ABONO',2,155.0,'2027-01-12','Válida','Julen Ruiz Uriarte','PUL-001957',NULL,'Web','2026-12-01T08:00:00Z'),
@@ -804,7 +804,7 @@ INSERT INTO t_entradas (codigo,comprador,tipo,fase,precio,fecha_compra,estado,ti
 ('MF27-SM69TH','CMP-00055','MF27-DIA-DOM',3,79.0,'2027-03-11','Válida','Maialen Ruiz','PUL-015323',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-E3LRBL','CMP-00055','MF27-DIA-DOM',3,79.0,'2027-03-11','Válida','Inès Uriarte','PUL-004796',NULL,'Web','2026-12-01T08:00:00Z'),
 ('MF27-KQJ2B2','CMP-00463','MF27-JOVEN',1,110.0,'2027-03-11','Válida','Sara Gil Garmendia','PUL-012712',NULL,'Web','2026-12-01T08:00:00Z');
-INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
+INSERT OR IGNORE INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-011787','MF27-B6AQJW','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-004818','MF27-NY528A','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-018083','MF27-YAG5WZ','Activa',0,'2026-12-01T08:00:00Z'),
@@ -1005,7 +1005,7 @@ INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-017006','MF27-28ZRQL','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-016865','MF27-DT372T','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-007671','MF27-ZZPPMY','Activa',50.0,'2026-12-01T08:00:00Z');
-INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
+INSERT OR IGNORE INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-011935','MF27-6PPCQQ','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-008184','MF27-GVVDJK','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-018567','MF27-RRGU5B','Activa',0,'2026-12-01T08:00:00Z'),
@@ -1206,7 +1206,7 @@ INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-017628','MF27-NVV885','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-000724','MF27-7G5JKX','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-012548','MF27-YLRBPG','Activa',0,'2026-12-01T08:00:00Z');
-INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
+INSERT OR IGNORE INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-013134','MF27-TJA3CZ','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-004519','MF27-WBDSSY','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-014893','MF27-UBD894','Activa',0,'2026-12-01T08:00:00Z'),
@@ -1407,7 +1407,7 @@ INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-007664','MF27-WF2T5M','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-019804','MF27-8A7S69','Activa',20.0,'2026-12-01T08:00:00Z'),
 ('PUL-003335','MF27-WXZQ96','Activa',50.0,'2026-12-01T08:00:00Z');
-INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
+INSERT OR IGNORE INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-012707','MF27-RK52TT','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-002362','MF27-SZSCYY','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-010594','MF27-4YYYK8','Activa',10.0,'2026-12-01T08:00:00Z'),
@@ -1585,7 +1585,7 @@ INSERT INTO t_pulseras (id,entrada,estado,saldo,actualizado) VALUES
 ('PUL-015323','MF27-SM69TH','Activa',0,'2026-12-01T08:00:00Z'),
 ('PUL-004796','MF27-E3LRBL','Activa',10.0,'2026-12-01T08:00:00Z'),
 ('PUL-012712','MF27-KQJ2B2','Activa',0,'2026-12-01T08:00:00Z');
-INSERT INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referencia) VALUES
+INSERT OR IGNORE INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referencia) VALUES
 ('REC-00067','PUL-004124',10.0,'2027-03-01 09:40','Online','Confirmado','PSR-6324216636'),
 ('REC-00221','PUL-001135',20.0,'2027-03-01 09:53','Online','Confirmado','PSR-9848843695'),
 ('REC-00009','PUL-012890',10.0,'2027-03-01 10:27','Online','Confirmado','PSR-1357093021'),
@@ -1786,7 +1786,7 @@ INSERT INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referenc
 ('REC-00073','PUL-015763',10.0,'2027-03-09 15:09','Online','Confirmado','PSR-3348074674'),
 ('REC-00189','PUL-008418',50.0,'2027-03-09 15:13','Online','Confirmado','PSR-8460866677'),
 ('REC-00010','PUL-002781',20.0,'2027-03-09 16:15','Online','Confirmado','PSR-0505919724');
-INSERT INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referencia) VALUES
+INSERT OR IGNORE INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referencia) VALUES
 ('REC-00001','PUL-012783',20.0,'2027-03-09 16:33','Online','Confirmado','PSR-1892368915'),
 ('REC-00063','PUL-002220',20.0,'2027-03-09 17:33','Online','Confirmado','PSR-8683575916'),
 ('REC-00017','PUL-010907',20.0,'2027-03-09 19:36','Online','Confirmado','PSR-3705168204'),
@@ -1837,7 +1837,7 @@ INSERT INTO t_recargas (id,pulsera,importe,fecha_hora,canal,estado_pago,referenc
 ('REC-00055','PUL-002389',50.0,'2027-03-12 06:23','Online','Confirmado','PSR-0719722958'),
 ('REC-00095','PUL-009632',30.0,'2027-03-12 07:18','Online','Confirmado','PSR-4185489421'),
 ('REC-00142','PUL-017631',50.0,'2027-03-12 07:39','Online','Confirmado','PSR-6116859467');
-INSERT INTO t_pagos (referencia,fecha,importe,concepto,referencia_origen,estado,motivo,devuelto) VALUES
+INSERT OR IGNORE INTO t_pagos (referencia,fecha,importe,concepto,referencia_origen,estado,motivo,devuelto) VALUES
 ('PSR-6324216636','2027-03-01 09:40',10.0,'Recarga de pulsera','REC-00067','Autorizado',NULL,0),
 ('PSR-9848843695','2027-03-01 09:53',20.0,'Recarga de pulsera','REC-00221','Autorizado',NULL,0),
 ('PSR-1357093021','2027-03-01 10:27',10.0,'Recarga de pulsera','REC-00009','Autorizado',NULL,0),
@@ -2038,7 +2038,7 @@ INSERT INTO t_pagos (referencia,fecha,importe,concepto,referencia_origen,estado,
 ('PSR-3348074674','2027-03-09 15:09',10.0,'Recarga de pulsera','REC-00073','Autorizado',NULL,0),
 ('PSR-8460866677','2027-03-09 15:13',50.0,'Recarga de pulsera','REC-00189','Autorizado',NULL,0),
 ('PSR-0505919724','2027-03-09 16:15',20.0,'Recarga de pulsera','REC-00010','Autorizado',NULL,0);
-INSERT INTO t_pagos (referencia,fecha,importe,concepto,referencia_origen,estado,motivo,devuelto) VALUES
+INSERT OR IGNORE INTO t_pagos (referencia,fecha,importe,concepto,referencia_origen,estado,motivo,devuelto) VALUES
 ('PSR-1892368915','2027-03-09 16:33',20.0,'Recarga de pulsera','REC-00001','Autorizado',NULL,0),
 ('PSR-8683575916','2027-03-09 17:33',20.0,'Recarga de pulsera','REC-00063','Autorizado',NULL,0),
 ('PSR-3705168204','2027-03-09 19:36',20.0,'Recarga de pulsera','REC-00017','Autorizado',NULL,0),

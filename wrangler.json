@@ -12,9 +12,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "simulador-sistemas-externos",
-      "database_id": "3c6f0b1e-8f4a-4d2b-9a7e-5b2c1d0e9f80",
-      "migrations_dir": "migrations"
+      "database_name": "simulador-sistemas-externos"
     }
   ],
   "observability": {

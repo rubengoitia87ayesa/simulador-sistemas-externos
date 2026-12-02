@@ -18,11 +18,13 @@ Todo funciona gratis en Cloudflare (Workers + D1): no se duerme, no caduca y gua
 
 1. Necesitas una cuenta de **GitHub** y otra de **Cloudflare** (las dos gratuitas). Usa el mismo email en las dos.
 2. Pulsa el botón. Cloudflare te pide entrar y conectar tu GitHub.
-3. En la pantalla de configuración deja los nombres que vienen y escribe una **contraseña para el panel** (`CLAVE_PANEL`, mínimo 8 caracteres).
+3. En la pantalla de configuración deja los nombres que vienen y, si te lo pide, escribe una **contraseña para el panel** (`CLAVE_PANEL`, mínimo 8 caracteres).
 4. Pulsa **Create and deploy**. En uno o dos minutos tendrás tu copia en `https://simulador-sistemas-externos.<tu-subdominio>.workers.dev`.
-5. Entra en esa dirección con tu contraseña. Si no la pusiste en el paso 3, el panel te pedirá crearla: hazlo nada más desplegar.
+5. Abre esa dirección. La primera vez el simulador crea sus tablas y carga los datos ficticios (tarda unos segundos). Si no pusiste `CLAVE_PANEL`, el panel te pedirá crear la contraseña: hazlo nada más desplegar.
 
-Cloudflare crea en tu GitHub un repositorio con este código y una base de datos D1 con los datos de partida. Cada vez que hagas un cambio en tu repositorio, se vuelve a desplegar solo.
+Cloudflare crea en tu GitHub un repositorio con este código y una base de datos D1. Cada vez que hagas un cambio en tu repositorio, se vuelve a desplegar solo.
+
+**Otra forma:** si ya tienes el código en un repositorio tuyo, en Cloudflare ve a **Workers & Pages › Create › Import a repository**, elige el repositorio y deja el comando de despliegue que viene (`npx wrangler deploy`). Wrangler crea la base de datos D1 en el primer despliegue y el simulador prepara sus tablas solo.
 
 La guía paso a paso, con capturas (cuentas, despliegue, uso del panel y configuración de Salesforce), está en el material del curso: `Simulador_01_Guia_de_despliegue_y_uso.docx`.
 
@@ -110,14 +112,14 @@ git pull original main
 git push
 ```
 
-Al hacer `push`, Cloudflare vuelve a desplegar y aplica las migraciones nuevas de la base de datos sin borrar tus datos.
+Al hacer `push`, Cloudflare vuelve a desplegar. Si la versión nueva trae cambios en la base de datos, el simulador los aplica solo al arrancar, sin borrar tus datos.
 
 ## Desarrollo local
 
 ```bash
 npm install
 cp .dev.vars.example .dev.vars   # y pon tu contraseña
-npm run dev                      # http://localhost:8787
+npm run dev                      # http://localhost:8787 (la base de datos local se prepara sola)
 ```
 
 ## Estructura
@@ -131,6 +133,10 @@ src/salesforce.js    Token OAuth y llamadas a la REST API de Salesforce
 src/admin.js         API del panel
 src/rutas.js         Rutas simuladas (contrato)
 src/openapi.js       Especificaciones OpenAPI
+src/esquema.js       Crea las tablas y carga los datos la primera vez (y aplica migraciones nuevas)
+src/migraciones.js   Generado desde migrations/ con «npm run migraciones»
 public/              Panel web (HTML, CSS y JavaScript sin dependencias) y Swagger
-migrations/          Esquema y datos ficticios de partida
+migrations/          Esquema y datos ficticios de partida, en SQL
 ```
+
+El simulador no necesita `wrangler d1 migrations apply`: las migraciones van dentro del Worker y se aplican solas. Si cambias algo en `migrations/`, ejecuta `npm run migraciones` antes de subirlo.

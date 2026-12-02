@@ -1,10 +1,10 @@
 // API del panel web (/admin/api/...). Protegida con contraseña y cookie de sesión firmada.
-import { json, HttpError, ahora, ahoraMadrid, hashClave, igualSeguro, firmar, verificar, tokenAleatorio, localAIso, entero, hoyMadrid } from './util.js';
+import { json, HttpError, ahora, ahoraMadrid, hashClave, igualSeguro, firmar, verificar, tokenAleatorio, localAIso, entero, hoyMadrid, aleatorio } from './util.js';
 import { leerConfig, guardarConfig, configPublica, invalidarConfig } from './config.js';
 import { encolar, enviarMensajes, leerFlujos, vistaPrevia, EJEMPLOS, FLUJOS_POR_DEFECTO, MECANISMOS } from './flujos.js';
 import { probarConexion, salesforceConfigurado } from './salesforce.js';
 import { ESTADOS_PEDIDO, pedidoJson, cambiarEstadoPedido } from './api_ziklo.js';
-import { emitirEntrada, recargar, entradaJson, pulseraJson } from './api_txartela.js';
+import { recargar, entradaJson, pulseraJson, decidirPago, insertarPago, SELECT_ENTRADA } from './api_txartela.js';
 
 const COOKIE = 'sim_sesion';
 const PROYECTOS = ['ziklo', 'txartela'];
@@ -552,7 +552,7 @@ ruta('GET', '/txartela/entradas', async ({ env, q }) => {
   return { filas: results.slice(0, 50), mas: results.length > 50 };
 });
 ruta('GET', '/txartela/entradas/([\\w-]+)', async ({ env, p }) => {
-  const e = await env.DB.prepare('SELECT * FROM t_entradas WHERE codigo = ?').bind(p[0]).first();
+  const e = await env.DB.prepare(`${SELECT_ENTRADA} WHERE e.codigo = ?`).bind(p[0]).first();
   if (!e) throw fallo('No existe', 404);
   const pul = e.pulsera ? await env.DB.prepare('SELECT * FROM t_pulseras WHERE id = ?').bind(e.pulsera).first() : null;
   return { entrada: await entradaJson(env, e), pulsera: pul ? await pulseraJson(env, pul) : null };
@@ -568,30 +568,63 @@ ruta('POST', '/txartela/entradas/([\\w-]+)/anular', async ({ env, p }) => {
   ]);
   return { ok: true };
 });
+// Ventas simuladas: todo en dos batch (lecturas y escrituras) para respetar las 50 consultas por petición del plan gratuito.
 ruta('POST', '/txartela/ventas/simular', async ({ env, cfg, ctx, cuerpo }) => {
   const n = Math.min(Math.max(entero(cuerpo.n, 1), 1), 20);
-  const { results: tipos } = await env.DB.prepare("SELECT DISTINCT codigo FROM t_tipos WHERE canal = 'Público'").all();
+  const [rTipos, rVend, rComp, rMaxC, rMaxP] = await env.DB.batch([
+    env.DB.prepare("SELECT * FROM t_tipos WHERE canal = 'Público' ORDER BY codigo, fase"),
+    env.DB.prepare('SELECT tipo, fase, COUNT(*) AS n FROM t_entradas GROUP BY tipo, fase'),
+    env.DB.prepare('SELECT * FROM t_compradores ORDER BY RANDOM() LIMIT ?').bind(n),
+    env.DB.prepare('SELECT MAX(id) AS m FROM t_compradores'),
+    env.DB.prepare('SELECT MAX(id) AS m FROM t_pulseras'),
+  ]);
+  const porCodigo = {};
+  for (const t of rTipos.results) (porCodigo[t.codigo] = porCodigo[t.codigo] || []).push(t);
+  if (cuerpo.codigoTipo && !porCodigo[cuerpo.codigoTipo]) throw fallo('Tipo de entrada desconocido o no se vende en la web.', 404);
+  const hoy = hoyMadrid();
+  const vigente = (cod) => {
+    const l = porCodigo[cod];
+    return l.find((t) => t.venta_desde <= hoy && hoy <= t.venta_hasta) || l.filter((t) => t.venta_desde <= hoy).pop() || l[0];
+  };
+  const vendidas = Object.fromEntries(rVend.results.map((v) => [`${v.tipo}|${v.fase}`, v.n]));
+  let sigComp = Number(String(rMaxC.results[0].m || 'CMP-00000').slice(4)) + 1;
+  let sigPul = Math.max(Number(String(rMaxP.results[0].m || 'PUL-000000').slice(4)), 20800) + 1;
+  const t = ahora();
+  const fecha = ahoraMadrid();
+  const st = [];
   const hechas = [];
+  const codigos = cuerpo.codigoTipo ? [cuerpo.codigoTipo] : Object.keys(porCodigo);
   for (let i = 0; i < n; i++) {
-    let comprador;
-    if (Math.random() < 0.5) {
-      const c = await env.DB.prepare('SELECT * FROM t_compradores ORDER BY RANDOM() LIMIT 1').first();
-      comprador = { idComprador: c.id, email: c.email, nombre: c.nombre, apellidos: c.apellidos };
+    const tipo = vigente(azar(codigos));
+    const k = `${tipo.codigo}|${tipo.fase}`;
+    if ((vendidas[k] || 0) >= tipo.cupo) continue;
+    vendidas[k] = (vendidas[k] || 0) + 1;
+    let comp;
+    const existente = rComp.results[i];
+    if (existente && Math.random() < 0.5) {
+      comp = existente;
+      st.push(env.DB.prepare('UPDATE t_compradores SET compras = COALESCE(compras, 0) + 1 WHERE id = ?').bind(comp.id));
     } else {
       const nombre = azar(NOMBRES);
-      const ap = `${azar(APELLIDOS)} ${azar(APELLIDOS)}`;
-      comprador = { nombre, apellidos: ap, email: `${quitarTildes(nombre)}.${quitarTildes(ap.split(' ')[0])}${Math.floor(Math.random() * 900 + 100)}@correo.example`,
-        codigoPostal: azar(['48001', '48930', '20001', '01001', '31001', '39001']), comparteDatos: Math.random() < 0.7 };
+      const apellidos = `${azar(APELLIDOS)} ${azar(APELLIDOS)}`;
+      comp = { id: 'CMP-' + String(sigComp++).padStart(5, '0'), nombre, apellidos, cp: azar(['48001', '48930', '20001', '01001', '31001', '39001']),
+        email: `${quitarTildes(nombre)}.${quitarTildes(apellidos.split(' ')[0])}${Math.floor(Math.random() * 900 + 100)}@correo.example`, comparte: Math.random() < 0.7 ? 1 : 0 };
+      st.push(env.DB.prepare("INSERT INTO t_compradores (id, nombre, apellidos, email, cp, provincia, pais, idioma, comparte, fecha_alta, compras) VALUES (?, ?, ?, ?, ?, NULL, 'España', 'es', ?, ?, 1)")
+        .bind(comp.id, nombre, apellidos, comp.email, comp.cp, comp.comparte, hoy));
     }
-    const codigoTipo = cuerpo.codigoTipo || azar(tipos).codigo;
-    const e = await emitirEntrada(env, { codigoTipo, comprador, nombreTitular: `${comprador.nombre} ${comprador.apellidos}`.trim(),
-      codigoCampana: cuerpo.codigoCampana !== undefined ? cuerpo.codigoCampana || null : azar(CAMPANAS), canal: 'Web' });
-    const j = await entradaJson(env, e);
-    const comp = j.comprador && j.comprador.email ? { email: j.comprador.email, nombre: j.comprador.nombre, codigoPostal: j.comprador.codigoPostal } : null;
-    hechas.push({ clave: j.codigoEntrada, resumen: `${j.codigoEntrada} · ${j.codigoTipo} · ${j.precio} €`,
-      datos: { codigoEntrada: j.codigoEntrada, codigoTipo: j.codigoTipo, fase: j.fase, precio: j.precio, fechaCompra: j.fechaCompra, estado: j.estado,
-        nombreTitular: j.nombreTitular, idPulsera: j.idPulsera, codigoCampana: j.codigoCampana, canal: j.canal, comprador: comp } });
+    const codigo = 'MF27-' + aleatorio(6);
+    const pulsera = 'PUL-' + String(sigPul++).padStart(6, '0');
+    const campana = cuerpo.codigoCampana !== undefined ? cuerpo.codigoCampana || null : azar(CAMPANAS);
+    const titular = `${comp.nombre || ''} ${comp.apellidos || ''}`.trim();
+    st.push(env.DB.prepare("INSERT INTO t_entradas (codigo, comprador, tipo, fase, precio, fecha_compra, estado, titular, pulsera, campana, canal, actualizado) VALUES (?, ?, ?, ?, ?, ?, 'Válida', ?, ?, ?, 'Web', ?)")
+      .bind(codigo, comp.id, tipo.codigo, tipo.fase, tipo.precio, fecha, titular, pulsera, campana, t));
+    st.push(env.DB.prepare("INSERT INTO t_pulseras (id, entrada, estado, saldo, actualizado) VALUES (?, ?, 'Activa', 0, ?)").bind(pulsera, codigo, t));
+    hechas.push({ clave: codigo, resumen: `${codigo} · ${tipo.codigo} · ${tipo.precio} €`,
+      datos: { codigoEntrada: codigo, codigoTipo: tipo.codigo, fase: tipo.fase, precio: tipo.precio, fechaCompra: fecha, estado: 'Válida', nombreTitular: titular,
+        idPulsera: pulsera, codigoCampana: campana, canal: 'Web', comprador: comp.comparte ? { email: comp.email, nombre: comp.nombre, codigoPostal: comp.cp } : null } });
   }
+  if (!hechas.length) throw fallo('No queda cupo en la fase vigente de ese tipo de entrada.', 409);
+  await env.DB.batch(st);
   const r = await encolar(env, cfg, ctx, 'txartela', 'venta', hechas);
   return { ventas: hechas.map((h) => h.resumen), ...r };
 });
@@ -612,18 +645,37 @@ ruta('GET', '/txartela/recargas', async ({ env, q }) => {
 });
 ruta('POST', '/txartela/recargas/simular', async ({ env, cfg, ctx, cuerpo }) => {
   const esc = cfg.escenario_txartela;
-  let objetivos;
-  if (cuerpo.idPulsera) objetivos = [{ id: String(cuerpo.idPulsera).toUpperCase(), importe: Number(cuerpo.importe) || 20, tarjeta: cuerpo.tarjeta }];
-  else {
-    const n = Math.min(Math.max(entero(cuerpo.n, 5), 1), 20);
-    const { results } = await env.DB.prepare("SELECT id FROM t_pulseras WHERE estado = 'Activa' ORDER BY RANDOM() LIMIT ?").bind(n).all();
-    objetivos = results.map((r) => ({ id: r.id, importe: azar([10, 20, 20, 30, 50, 50, 100]) }));
-  }
   const hechas = [];
-  for (const o of objetivos) {
-    if (!(o.importe > 0 && o.importe <= 1000)) throw fallo('Importe no válido.');
-    const r = await recargar(env, esc, o.id, o.importe, 'Online', o.tarjeta);
-    hechas.push({ clave: r.idPulsera, resumen: `${r.idRecarga} · ${r.idPulsera} · ${r.importe} € · ${r.estadoPago}`, datos: { ...r, fechaHora: r.fechaHora } });
+  if (cuerpo.idPulsera) {
+    const importe = Number(cuerpo.importe) || 20;
+    if (!(importe > 0 && importe <= 1000)) throw fallo('Importe no válido.');
+    const r = await recargar(env, esc, String(cuerpo.idPulsera).toUpperCase(), importe, 'Online', cuerpo.tarjeta);
+    hechas.push({ clave: r.idPulsera, resumen: `${r.idRecarga} · ${r.idPulsera} · ${r.importe} € · ${r.estadoPago}`, datos: r });
+  } else {
+    // Varias recargas al azar: una lectura y una escritura en batch.
+    const n = Math.min(Math.max(entero(cuerpo.n, 5), 1), 20);
+    const [rp, rm] = await env.DB.batch([
+      env.DB.prepare("SELECT id, saldo FROM t_pulseras WHERE estado = 'Activa' ORDER BY RANDOM() LIMIT ?").bind(n),
+      env.DB.prepare('SELECT MAX(id) AS m FROM t_recargas'),
+    ]);
+    let sig = Number(String(rm.results[0].m || 'REC-00000').slice(4)) + 1;
+    const fecha = ahoraMadrid();
+    const t = ahora();
+    const st = [];
+    for (const p of rp.results) {
+      const importe = azar([10, 20, 20, 30, 50, 50, 100]);
+      const id = 'REC-' + String(sig++).padStart(5, '0');
+      const pago = decidirPago(esc, null);
+      const ok = pago.estado === 'Autorizado';
+      st.push(insertarPago(env, pago, importe, 'Recarga de pulsera', id));
+      st.push(env.DB.prepare('INSERT INTO t_recargas (id, pulsera, importe, fecha_hora, canal, estado_pago, referencia) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, p.id, importe, fecha.slice(0, 16).replace('T', ' '), 'Online', ok ? 'Confirmado' : 'Rechazado', pago.referencia));
+      if (ok) st.push(env.DB.prepare('UPDATE t_pulseras SET saldo = ROUND(saldo + ?, 2), actualizado = ? WHERE id = ?').bind(importe, t, p.id));
+      const r = { idRecarga: id, idPulsera: p.id, importe, fechaHora: fecha, canal: 'Online', estadoPago: ok ? 'Confirmado' : 'Rechazado',
+        referenciaPasarela: pago.referencia, motivo: pago.motivo, saldo: Math.round(((p.saldo || 0) + (ok ? importe : 0)) * 100) / 100 };
+      hechas.push({ clave: p.id, resumen: `${id} · ${p.id} · ${importe} € · ${r.estadoPago}`, datos: r });
+    }
+    if (st.length) await env.DB.batch(st);
   }
   const r = await encolar(env, cfg, ctx, 'txartela', 'recarga', hechas);
   return { recargas: hechas.map((h) => h.resumen), ...r };

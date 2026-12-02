@@ -1,6 +1,6 @@
 -- Generado a partir de los CSV ficticios del curso. Todos los datos son inventados.
 
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5001,'ACC-005001','PUL-005641','Norte','Entrada','2027-07-09 19:53:22'),
 (5002,'ACC-005002','PUL-001274','Este','Entrada','2027-07-09 19:53:22'),
 (5003,'ACC-005003','PUL-018192','Sur','Entrada','2027-07-09 19:53:23'),
@@ -251,7 +251,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5248,'ACC-005248','PUL-011735','Norte','Entrada','2027-07-09 19:58:33'),
 (5249,'ACC-005249','PUL-013208','Norte','Salida','2027-07-09 19:58:33'),
 (5250,'ACC-005250','PUL-007672','Este','Entrada','2027-07-09 19:58:35');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5251,'ACC-005251','PUL-000476','Sur','Entrada','2027-07-09 19:58:36'),
 (5252,'ACC-005252','PUL-007946','Acreditaciones','Entrada','2027-07-09 19:58:36'),
 (5253,'ACC-005253','PUL-000379','Este','Entrada','2027-07-09 19:58:36'),
@@ -502,7 +502,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5498,'ACC-005498','PUL-000196','Sur','Entrada','2027-07-09 20:03:21'),
 (5499,'ACC-005499','PUL-003986','Este','Entrada','2027-07-09 20:03:21'),
 (5500,'ACC-005500','PUL-006460','Norte','Entrada','2027-07-09 20:03:22');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5501,'ACC-005501','PUL-013529','Norte','Entrada','2027-07-09 20:03:23'),
 (5502,'ACC-005502','PUL-000414','Norte','Entrada','2027-07-09 20:03:25'),
 (5503,'ACC-005503','PUL-007960','Norte','Entrada','2027-07-09 20:03:27'),
@@ -753,7 +753,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5748,'ACC-005748','PUL-003245','Este','Entrada','2027-07-09 20:08:39'),
 (5749,'ACC-005749','PUL-016198','Norte','Entrada','2027-07-09 20:08:39'),
 (5750,'ACC-005750','PUL-015031','Norte','Entrada','2027-07-09 20:08:40');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5751,'ACC-005751','PUL-013848','Norte','Entrada','2027-07-09 20:08:40'),
 (5752,'ACC-005752','PUL-015231','Sur','Entrada','2027-07-09 20:08:41'),
 (5753,'ACC-005753','PUL-007171','Norte','Entrada','2027-07-09 20:08:41'),
@@ -1004,7 +1004,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (5998,'ACC-005998','PUL-007853','Sur','Entrada','2027-07-09 20:14:42'),
 (5999,'ACC-005999','PUL-006419','Norte','Salida','2027-07-09 20:14:44'),
 (6000,'ACC-006000','PUL-014745','Norte','Entrada','2027-07-09 20:14:45');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6001,'ACC-006001','PUL-005631','Norte','Entrada','2027-07-09 20:14:49'),
 (6002,'ACC-006002','PUL-005195','Norte','Entrada','2027-07-09 20:14:51'),
 (6003,'ACC-006003','PUL-014302','Norte','Entrada','2027-07-09 20:14:52'),
@@ -1255,7 +1255,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6248,'ACC-006248','PUL-002039','Norte','Entrada','2027-07-09 20:20:31'),
 (6249,'ACC-006249','PUL-000036','Sur','Entrada','2027-07-09 20:20:32'),
 (6250,'ACC-006250','PUL-006172','Norte','Entrada','2027-07-09 20:20:34');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6251,'ACC-006251','PUL-015857','Sur','Entrada','2027-07-09 20:20:37'),
 (6252,'ACC-006252','PUL-016144','Este','Salida','2027-07-09 20:20:42'),
 (6253,'ACC-006253','PUL-013441','Este','Salida','2027-07-09 20:20:44'),
@@ -1506,7 +1506,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6498,'ACC-006498','PUL-014779','Sur','Entrada','2027-07-09 20:27:03'),
 (6499,'ACC-006499','PUL-004848','Este','Entrada','2027-07-09 20:27:06'),
 (6500,'ACC-006500','PUL-009468','Sur','Entrada','2027-07-09 20:27:10');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6501,'ACC-006501','PUL-014241','Sur','Entrada','2027-07-09 20:27:13'),
 (6502,'ACC-006502','PUL-008986','Norte','Salida','2027-07-09 20:27:13'),
 (6503,'ACC-006503','PUL-014952','Norte','Entrada','2027-07-09 20:27:15'),
@@ -1757,7 +1757,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6748,'ACC-006748','PUL-019947','Sur','Entrada','2027-07-09 20:34:32'),
 (6749,'ACC-006749','PUL-000541','Norte','Entrada','2027-07-09 20:34:34'),
 (6750,'ACC-006750','PUL-001821','Sur','Entrada','2027-07-09 20:34:34');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6751,'ACC-006751','PUL-004673','Sur','Entrada','2027-07-09 20:34:36'),
 (6752,'ACC-006752','PUL-003991','Norte','Entrada','2027-07-09 20:34:36'),
 (6753,'ACC-006753','PUL-012606','Norte','Entrada','2027-07-09 20:34:37'),
@@ -2008,7 +2008,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (6998,'ACC-006998','PUL-017601','Este','Entrada','2027-07-09 20:41:29'),
 (6999,'ACC-006999','PUL-008974','Sur','Entrada','2027-07-09 20:41:32'),
 (7000,'ACC-007000','PUL-015699','Este','Salida','2027-07-09 20:41:34');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (7001,'ACC-007001','PUL-009733','Acreditaciones','Entrada','2027-07-09 20:41:37'),
 (7002,'ACC-007002','PUL-015423','Este','Entrada','2027-07-09 20:41:40'),
 (7003,'ACC-007003','PUL-012670','Norte','Entrada','2027-07-09 20:41:41'),
@@ -2259,7 +2259,7 @@ INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (7248,'ACC-007248','PUL-003395','VIP','Entrada','2027-07-09 20:48:19'),
 (7249,'ACC-007249','PUL-013656','Sur','Entrada','2027-07-09 20:48:19'),
 (7250,'ACC-007250','PUL-016845','Sur','Entrada','2027-07-09 20:48:20');
-INSERT INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
+INSERT OR IGNORE INTO t_accesos_pool (n,id,pulsera,puerta,sentido,fecha_hora) VALUES
 (7251,'ACC-007251','PUL-017482','Norte','Entrada','2027-07-09 20:48:20'),
 (7252,'ACC-007252','PUL-019218','Sur','Entrada','2027-07-09 20:48:21'),
 (7253,'ACC-007253','PUL-010319','VIP','Entrada','2027-07-09 20:48:21'),

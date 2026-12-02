@@ -1,6 +1,6 @@
 -- Generado a partir de los CSV ficticios del curso. Todos los datos son inventados.
 
-INSERT INTO t_festivales (codigo,nombre,ciudad,fecha_inicio,fecha_fin,aforo_diario,estado,comision,fase_oportunidad,responsable,actualizado) VALUES
+INSERT OR IGNORE INTO t_festivales (codigo,nombre,ciudad,fecha_inicio,fecha_fin,aforo_diario,estado,comision,fase_oportunidad,responsable,actualizado) VALUES
 ('FES-001','Marea Fest','Bilbao','2027-07-09','2027-07-11',20000,'Cliente',2.5,NULL,'Ander Gil','2026-12-01T08:00:00Z'),
 ('FES-002','Haize Rock','Vitoria-Gasteiz','2027-06-18','2027-06-19',12000,'Cliente',2.2,NULL,'Ander Gil','2026-12-01T08:00:00Z'),
 ('FES-003','Kostaldea Pop','Donostia','2027-08-13','2027-08-15',15000,'Cliente',2.4,NULL,'Lide Arregi','2026-12-01T08:00:00Z'),
@@ -16,7 +16,7 @@ INSERT INTO t_festivales (codigo,nombre,ciudad,fecha_inicio,fecha_fin,aforo_diar
 ('FES-013','Sanjuanes Sound','León','2027-06-24','2027-06-26',8000,'Oportunidad',2.0,'Negociación','Ander Gil','2026-12-01T08:00:00Z'),
 ('FES-014','Hondartza Live','Zarautz','2027-08-27','2027-08-28',5000,'Oportunidad',1.8,'Primer contacto','Lide Arregi','2026-12-01T08:00:00Z'),
 ('FES-015','Norte Urban','Oviedo','2027-09-24','2027-09-25',9000,'Cliente',2.1,NULL,'Ander Gil','2026-12-01T08:00:00Z');
-INSERT INTO t_tipos (codigo,fase,festival,nombre,dias,precio,cupo,venta_desde,venta_hasta,canal) VALUES
+INSERT OR IGNORE INTO t_tipos (codigo,fase,festival,nombre,dias,precio,cupo,venta_desde,venta_hasta,canal) VALUES
 ('MF27-ABONO',1,'FES-001','Abono 3 días','Vie;Sáb;Dom',135.0,4000,'2026-10-15','2026-11-30','Público'),
 ('MF27-ABONO',2,'FES-001','Abono 3 días','Vie;Sáb;Dom',155.0,6000,'2026-12-01','2027-02-28','Público'),
 ('MF27-ABONO',3,'FES-001','Abono 3 días','Vie;Sáb;Dom',175.0,4000,'2027-03-01','2027-07-08','Público'),
@@ -32,7 +32,7 @@ INSERT INTO t_tipos (codigo,fase,festival,nombre,dias,precio,cupo,venta_desde,ve
 ('MF27-DIA-DOM',1,'FES-001','Entrada de día · Domingo','Dom',59.0,800,'2026-10-15','2026-11-30','Público'),
 ('MF27-DIA-DOM',2,'FES-001','Entrada de día · Domingo','Dom',69.0,1000,'2026-12-01','2027-02-28','Público'),
 ('MF27-DIA-DOM',3,'FES-001','Entrada de día · Domingo','Dom',79.0,700,'2027-03-01','2027-07-08','Público');
-INSERT INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
+INSERT OR IGNORE INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
 ('CMP-00001','Julen','Domínguez Iturbe','julen.dominguez@correo.example','31183','Navarra','España','es',1,'2026-11-05',1),
 ('CMP-00002','Adrián','Duval Ibarra','adrian.duval@buzon.example','48130','Bizkaia','España','es',1,'2026-05-26',0),
 ('CMP-00003','June','Romero Torres','june.romero@mail.example','48090','Bizkaia','España','es',1,'2027-01-19',3),
@@ -233,7 +233,7 @@ INSERT INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,co
 ('CMP-00198','Ibai','Ugarte Larrañaga','ibai.ugarte@buzon.example','01137','Araba','España','eu',1,'2023-09-09',0),
 ('CMP-00199','Oihana','Bilbao Ugarte','oihana.bilbao2@mail.example','20130','Gipuzkoa','España','es',1,'2025-05-22',4),
 ('CMP-00200','Iker','Ruiz Ruiz','iker.ruiz@mail.example','20073','Gipuzkoa','España','eu',0,'2026-08-30',0);
-INSERT INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
+INSERT OR IGNORE INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
 ('CMP-00201','Itziar','Laborde Martínez','itziar.laborde@buzon.example','28062','Madrid','España','es',1,'2024-03-12',0),
 ('CMP-00202','Álvaro','Romero Ramos','alvaro.romero@buzon.example','20008','Gipuzkoa','España','es',1,'2023-09-28',1),
 ('CMP-00203','Diego','Ramos Ibarra','diego.ramos2@posta.example','48024','Bizkaia','España','es',0,'2025-07-12',0),
@@ -434,7 +434,7 @@ INSERT INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,co
 ('CMP-00398','Lucas','Ibarra Elorza','lucas.ibarra@correo.example','48003','Bizkaia','España','es',1,'2024-01-05',2),
 ('CMP-00399','Noa','Díaz Rodríguez','noa.diaz@buzon.example','01190','Araba','España','eu',0,'2025-03-19',3),
 ('CMP-00400','Sara','Rubio Álvarez','sara.rubio@mail.example','31193','Navarra','España','eu',1,'2023-03-30',0);
-INSERT INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
+INSERT OR IGNORE INTO t_compradores (id,nombre,apellidos,email,cp,provincia,pais,idioma,comparte,fecha_alta,compras) VALUES
 ('CMP-00401','Ainhoa','Ruiz Castro','ainhoa.ruiz@correo.example','31177','Navarra','España','es',0,'2023-03-01',0),
 ('CMP-00402','Paula','Vázquez Ugarte','paula.vazquez@posta.example','48079','Bizkaia','España','es',1,'2025-06-14',1),
 ('CMP-00403','Garazi','Torres Elorza','garazi.torres@posta.example','39139','Cantabria','España','eu',1,'2024-11-21',2),
