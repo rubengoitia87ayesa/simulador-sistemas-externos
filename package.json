@@ -1,0 +1,28 @@
+{
+  "name": "simulador-sistemas-externos",
+  "version": "1.0.0",
+  "description": "Simulador del ERP de Ziklo y de los sistemas de Txartela para practicar integraciones con Salesforce. Datos ficticios.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.136.1"
+  },
+  "cloudflare": {
+    "label": "Simulador de sistemas externos",
+    "products": ["Workers", "D1"],
+    "categories": ["storage"],
+    "bindings": {
+      "DB": {
+        "description": "Base de datos D1 con los datos ficticios de Ziklo y Txartela, el registro de llamadas y la bandeja de envíos a Salesforce."
+      },
+      "CLAVE_PANEL": {
+        "description": "Contraseña para entrar en el panel web (mínimo 8 caracteres). Podrás cambiarla después desde el propio panel."
+      }
+    }
+  }
+}
