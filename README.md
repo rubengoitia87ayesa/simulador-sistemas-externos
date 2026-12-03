@@ -51,6 +51,7 @@ Nombres en inglés, como el resto del código de Ziklo.
 | GET | `/orders/{orderNumber}` | Consulta un pedido |
 | POST | `/orders/{orderNumber}/cancel` | Cancela un pedido que no se ha enviado |
 | GET | `/bikes/{frameNumber}` | Bicicleta por número de cuadro, con la salud de su batería |
+| POST | `/bikes/{frameNumber}/sale` | Comunica al ERP la venta de una bici (INT-06): `saleDate` y `ownerType` (`Ciclista` o `Empresa`) |
 
 Errores: `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 INSUFFICIENT_STOCK`, `422 UNKNOWN_CODE`, `401 UNAUTHORIZED`.
 
@@ -79,7 +80,7 @@ Los cambios del panel generan **mensajes** que salen hacia Salesforce según su 
 | Flujo | Proyecto | Por defecto |
 |---|---|---|
 | Batería en riesgo (INT-03) | Ziklo | Platform Event `Battery_Critical__e` (`Frame_Number__c`, `Battery_Health__c`), automático |
-| Estado del pedido (INT-02) | Ziklo | Actualiza el `Order` cuyo Id llegó en `salesforceId`, manual |
+| Seguimiento del pedido (INT-05) | Ziklo | Servicio Apex REST propio: `PATCH /services/apexrest/erp/orders/{orderNumber}` con `messageId`, `status` y `deliveryDate`, automático |
 | Stock del modelo (INT-01) | Ziklo | Upsert de `Bike_Model__c` por `Model_Code__c`, manual |
 | Estado de la bicicleta | Ziklo | Upsert de `Bike__c` por `Frame_Number__c`, manual |
 | Accesos al recinto (INT-03) | Txartela | Platform Event `Acceso__e` en lotes de 200, automático |
@@ -88,7 +89,45 @@ Los cambios del panel generan **mensajes** que salen hacia Salesforce según su 
 
 Los mensajes que van al mismo objeto se agrupan en una sola llamada `composite/sobjects` (hasta 200). Cada mensaje conserva su `idMensaje` aunque se reintente.
 
-Para conectarse a Salesforce, el simulador usa **OAuth 2.0 client credentials** con una **External Client App** de vuestra org y la URL de My Domain.
+Los servicios Apex REST (ventas, recargas y seguimiento del pedido) no existen en una org nueva: los programáis vosotros con `@RestResource`. Hasta entonces, esos mensajes quedan con error `NOT_FOUND` en la bandeja, y se reintentan cuando el servicio exista.
+
+## Conectar con Salesforce
+
+La guía (`Simulador_01_Guia_de_despliegue_y_uso.docx`, apartados 7 y 8) lo explica paso a paso. En resumen:
+
+### De Salesforce al simulador (callouts)
+
+1. En el panel, **API y seguridad**: copia la clave de API y la URL base (`…/api/ziklo` o `…/api/txartela`).
+2. En Salesforce, **Named Credentials › External Credentials › New**: protocolo *Custom*, un principal *Named Principal* con el parámetro `ApiKey` y un *Custom Header* `x-api-key` con el valor `{!$Credential.Ziklo_ERP_Auth.ApiKey}`.
+3. **Named Credentials › New**: la URL base del panel y la External Credential anterior, sin *Generate Authorization Header*.
+4. Un **permission set** con acceso al principal (*External Credential Principal Access*), asignado a los usuarios que hacen el callout.
+5. Prueba en *Execute Anonymous*:
+
+```apex
+HttpRequest req = new HttpRequest();
+req.setEndpoint('callout:Ziklo_ERP/stock/MENDI-TR');
+req.setMethod('GET');
+HttpResponse res = new Http().send(req);
+System.debug(res.getStatusCode() + ' ' + res.getBody());   // 200 y "available": 42
+```
+
+La llamada aparece en el panel, en **Registro › Recibidas**. Si da 401, el registro dice por qué.
+
+### Del simulador a Salesforce (OAuth 2.0 client credentials)
+
+1. En Salesforce, **Setup › External Client App Manager › New External Client App**: *Distribution State* Local, *Enable OAuth*, *Callback URL* `https://login.salesforce.com/services/oauth2/success`, scope *Manage user data via APIs (api)* y *Enable Client Credentials Flow*.
+2. Pestaña **Policies › OAuth Policies**: marca *Enable Client Credentials Flow* y elige el usuario **Run As** (sus permisos son los que tendrá el simulador).
+3. Pestaña **Settings › OAuth Settings › Consumer Key and Secret**: copia las dos claves (te piden un código que llega por email).
+4. Copia la URL de **My Domain** (Setup › My Domain), por ejemplo `https://tu-org-dev-ed.develop.my.salesforce.com`. No vale `login.salesforce.com`.
+5. En el panel, **Configuración › Conexión con Salesforce**: URL de My Domain, Consumer Key, Consumer Secret y versión de la API. Pulsa **Guardar y probar la conexión**: debe decir con qué usuario te has conectado y cuántas llamadas a la API te quedan hoy.
+6. Prueba un flujo: en **Bicicletas y telemetría**, envía una lectura del 65 % y mira **Envíos a Salesforce** y **Registro › A Salesforce**.
+
+| Error al probar | Causa probable |
+|---|---|
+| `request not supported on this domain` | Has puesto `login.salesforce.com` en lugar de la URL de My Domain |
+| `invalid_client` | Consumer Key o Secret mal copiadas, o la app recién creada aún no está activa (espera unos minutos) |
+| `no client credentials user enabled` | Falta el usuario *Run As* en las políticas de la app |
+| `NOT_FOUND` o `INVALID_FIELD` al enviar | El objeto, el campo o el servicio Apex REST no existe en la org, o el usuario *Run As* no tiene permiso |
 
 ## Límites del plan gratuito
 

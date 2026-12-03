@@ -450,7 +450,7 @@ ruta('POST', '/ziklo/pedidos/([\\w-]+)/estado', async ({ env, cfg, ctx, cuerpo, 
     await env.DB.prepare('UPDATE z_pedidos SET fecha_entrega = ?, actualizado = ? WHERE id = ?').bind(cuerpo.fechaEntrega, ahora(), ped.id).run();
   }
   const n = await env.DB.prepare('SELECT * FROM z_pedidos WHERE id = ?').bind(ped.id).first();
-  if (!n.salesforce_id) return { ok: true, aviso: 'Este pedido no llegó desde Salesforce (no tiene salesforceId): no se envía nada.' };
+  if (n.origen !== 'Salesforce') return { ok: true, aviso: 'Pedido histórico: no llegó desde Salesforce, así que el ERP no avisa a nadie.' };
   const r = await encolar(env, cfg, ctx, 'ziklo', 'estado_pedido', [{ clave: n.numero, resumen: `${n.numero} · ${ESTADOS_PEDIDO[n.estado]} · entrega ${n.fecha_entrega}`,
     datos: { numeroPedido: n.numero, salesforceId: n.salesforce_id, estado: n.estado, estadoEtiqueta: ESTADOS_PEDIDO[n.estado], fechaEntrega: n.fecha_entrega,
       cliente: n.cliente, importe: n.importe, referencia: n.referencia } }]);

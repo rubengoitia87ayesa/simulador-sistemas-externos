@@ -40,6 +40,12 @@ function ziklo() {
         responses: { 200: ok('Pedido cancelado', ref('Order')), 404: E404, 409: err('Ya enviado o cancelado', { error: 'ORDER_NOT_CANCELLABLE', status: 'Shipped', message: 'Order ERP-2026-0036 has already been shipped' }) } } },
       '/bikes/{frameNumber}': { get: { operationId: 'getBike', tags: ['Bicicletas'], summary: 'Bicicleta por número de cuadro', parameters: [param('frameNumber', 'ZK2026000001', 'Número de cuadro')],
         responses: { 200: ok('Bicicleta', ref('Bike')), 404: E404 } } },
+      '/bikes/{frameNumber}/sale': { post: { operationId: 'registerSale', tags: ['Bicicletas'], summary: 'Comunicar la venta de una bici (INT-06)', parameters: [param('frameNumber', 'ZK2026000437', 'Número de cuadro')],
+        requestBody: cuerpo({ type: 'object', required: ['saleDate', 'ownerType'], properties: { saleDate: { type: 'string', description: 'AAAA-MM-DD' }, ownerType: { type: 'string', enum: ['Ciclista', 'Empresa'] }, salesforceId: { type: 'string' } } },
+          { saleDate: '2027-01-20', ownerType: 'Ciclista', salesforceId: 'a01000000000001AAA' }),
+        responses: { 200: ok('Venta registrada', { type: 'object', properties: { frameNumber: { type: 'string' }, status: { type: 'string' }, saleDate: { type: 'string' }, ownerType: { type: 'string' }, previousStatus: { type: 'string' } } }),
+          400: err('Datos no válidos', { error: 'VALIDATION_ERROR', field: 'saleDate', message: 'saleDate is required (YYYY-MM-DD)' }), 404: E404,
+          409: err('Bici dada de baja', { error: 'BIKE_DECOMMISSIONED', message: 'Bike ZK2024000123 is decommissioned' }) } } },
     },
     schemas: {
       Error: { type: 'object', properties: { error: { type: 'string' }, message: { type: 'string' }, field: { type: 'string' } } },

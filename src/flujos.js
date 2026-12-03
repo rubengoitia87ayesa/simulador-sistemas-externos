@@ -19,10 +19,10 @@ export const FLUJOS_POR_DEFECTO = [
     plantilla: { Frame_Number__c: '{{numeroCuadro}}', Battery_Health__c: '{{saludBateria}}' },
   },
   {
-    codigo: 'estado_pedido', proyecto: 'ziklo', nombre: 'Estado del pedido (INT-02)',
-    descripcion: 'Cuando el ERP cambia el estado de un pedido, actualiza el registro de Salesforce que lo envió (su Id viaja en salesforceId).',
-    envio: 'manual', mecanismo: 'actualizar', objeto: 'Order', clave: '{{salesforceId}}', lote: true,
-    plantilla: { ERP_Order_Number__c: '{{numeroPedido}}', ERP_Status__c: '{{estado}}', Delivery_Date__c: '{{fechaEntrega}}' },
+    codigo: 'estado_pedido', proyecto: 'ziklo', nombre: 'Seguimiento del pedido (INT-05)',
+    descripcion: 'Cuando el ERP prepara, envía o entrega un pedido, o cambia su fecha de entrega, llama al servicio Apex REST que Ziklo le publica. El ERP solo conoce su número de pedido.',
+    envio: 'auto', mecanismo: 'apex', metodo: 'PATCH', clave: '/services/apexrest/erp/orders/{{numeroPedido}}', lote: false,
+    plantilla: { messageId: '{{idMensaje}}', orderNumber: '{{numeroPedido}}', salesforceId: '{{salesforceId}}', status: '{{estado}}', deliveryDate: '{{fechaEntrega}}' },
   },
   {
     codigo: 'stock_modelo', proyecto: 'ziklo', nombre: 'Stock del modelo (INT-01)',

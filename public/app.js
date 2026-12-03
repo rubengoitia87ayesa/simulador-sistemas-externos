@@ -405,13 +405,13 @@ async function pedidos(main) {
     const fecha = h('input', { type: 'date', value: f.deliveryDate });
     modal(`Pedido ${f.orderNumber}`, [
       h('dl', { class: 'kv' }, h('dt', {}, 'Cliente'), h('dd', {}, f.customer + (f.dealerCode ? ` (${f.dealerCode})` : '')),
-        h('dt', {}, 'Salesforce Id'), h('dd', {}, f.salesforceId ? h('code', {}, f.salesforceId) : h('span', { class: 'sec' }, 'No llegó desde Salesforce')),
+        h('dt', {}, 'Salesforce Id'), h('dd', {}, f.salesforceId ? h('code', {}, f.salesforceId) : h('span', { class: 'sec' }, f.origen === 'Salesforce' ? 'Salesforce no lo envió' : 'No llegó desde Salesforce')),
         h('dt', {}, 'Referencia'), h('dd', {}, f.reference || '—'), h('dt', {}, 'Fecha'), h('dd', {}, fmtFecha(f.orderDate))),
       tabla([{ t: 'Código', v: (l) => l.code }, { t: 'Producto', v: (l) => l.name }, { t: 'Unidades', num: true, v: (l) => l.units }, { t: 'Precio', num: true, v: (l) => euros(l.unitPrice) }], f.lines),
       h('h3', { style: { margin: '16px 0 8px' } }, 'Cambiar en el ERP'),
       h('div', { class: 'fila-campos' }, campo('Estado', est), campo('Fecha de entrega', fecha)),
-      f.salesforceId ? h('div', { class: 'nota' }, 'Al guardar, el flujo «Estado del pedido (INT-02)» prepara la actualización del registro de Salesforce ', h('code', {}, f.salesforceId), '.')
-        : h('div', { class: 'nota aviso' }, 'Este pedido no tiene salesforceId: el cambio se guarda en el ERP pero no viaja a Salesforce. Envía pedidos desde Salesforce con "salesforceId" para probar el flujo de vuelta.')],
+      f.origen === 'Salesforce' ? h('div', { class: 'nota' }, 'Al guardar, el flujo «Seguimiento del pedido (INT-05)» llama al servicio Apex REST de vuestra org con el número de pedido ', h('code', {}, f.orderNumber), ', el estado y la fecha de entrega.')
+        : h('div', { class: 'nota aviso' }, 'Pedido histórico: el cambio se guarda en el ERP pero no viaja a Salesforce. Para probar el seguimiento, crea un pedido desde Salesforce (POST /orders).')],
     [(cerrar) => h('button', { class: 'btn', onclick: cerrar }, 'Cerrar'),
       (cerrar) => h('button', { class: 'btn primario', onclick: async (e) => {
         const res = await accion(e.target, () => api('POST', `/ziklo/pedidos/${f.orderNumber}/estado`, { estado: est.value, fechaEntrega: fecha.value || undefined }));

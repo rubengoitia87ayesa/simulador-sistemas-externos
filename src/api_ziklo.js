@@ -165,6 +165,21 @@ export const rutasZiklo = [
       };
     },
   },
+  {
+    // INT-06: Salesforce comunica al ERP que una bici se ha vendido (fecha y tipo de propietario).
+    metodo: 'POST', ruta: '/bikes/{frameNumber}/sale',
+    async h(c) {
+      const b = await c.env.DB.prepare('SELECT * FROM z_bicicletas WHERE cuadro = ?').bind(c.params.frameNumber.toUpperCase()).first();
+      if (!b) throw noEncontrado('Frame number', c.params.frameNumber);
+      const d = c.cuerpo || {};
+      if (!d.saleDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.saleDate))) throw invalido('saleDate', 'saleDate is required (YYYY-MM-DD)');
+      if (d.saleDate > hoyMadrid()) throw invalido('saleDate', 'saleDate cannot be in the future');
+      if (!['Ciclista', 'Empresa'].includes(d.ownerType)) throw invalido('ownerType', 'ownerType must be "Ciclista" or "Empresa"');
+      if (b.estado === 'De baja') throw new HttpError(409, { error: 'BIKE_DECOMMISSIONED', message: `Bike ${b.cuadro} is decommissioned` });
+      await c.env.DB.prepare("UPDATE z_bicicletas SET estado = 'Vendida', fecha_venta = ?, propietario = ? WHERE cuadro = ?").bind(d.saleDate, d.ownerType, b.cuadro).run();
+      return { estado: 200, cuerpo: { frameNumber: b.cuadro, status: 'Vendida', saleDate: formatoFecha(d.saleDate, c.esc.formatoFecha), ownerType: d.ownerType, previousStatus: b.estado } };
+    },
+  },
 ];
 
 // Cambio de estado de un pedido, con su efecto en el stock.
